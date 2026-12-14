@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#173F35">
+  <meta name="description" content="Електронний каталог, новинки, події та читацький квиток бібліотеки ліцею.">
+  <title>Бібліотека ліцею — Відкрий світ книг</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти до основного вмісту</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#home" aria-label="Бібліотека ліцею — головна">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M4 11h24M4 18h24M4 24h24M9 7v1M9 14v1M9 21v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Бібліотека ліцею</span>
+      </a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Відкрити меню"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <nav id="navigation" class="navigation" aria-label="Основна навігація">
+        <a href="#home">Головна</a><a href="#catalog">Каталог</a><a href="#new">Новинки</a><a href="#events">Події</a><a class="button button-gold nav-ticket" href="#reader">Читацький квиток</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell main-content">
+    <section id="home" class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Простір знань та натхнення</p>
+        <h1 id="hero-title">Відкрий світ книг</h1>
+        <p class="hero-description">Знайди свою наступну улюблену книгу у бібліотеці нашого ліцею.</p>
+        <a href="#catalog" class="button button-primary">Перейти до каталогу <span aria-hidden="true">→</span></a>
+      </div>
+      <svg class="hero-art" viewBox="0 0 460 245" role="img" aria-label="Різнокольорові книги на полиці">
+        <circle cx="235" cy="121" r="110" fill="#d6e2d5"/>
+        <rect x="34" y="213" width="392" height="9" rx="4.5" fill="#a68d69"/>
+        <rect x="64" y="55" width="77" height="158" rx="6" fill="#587d6b"/><path d="M76 72h53m-53 11h53" stroke="#e4ebe3" stroke-width="2" opacity=".8"/>
+        <rect x="149" y="28" width="65" height="185" rx="6" fill="#c69b63"/><path d="M160 46h43m-43 11h43" stroke="#f7f6f2" stroke-width="2" opacity=".85"/>
+        <rect x="222" y="72" width="83" height="141" rx="6" fill="#34584b"/><path d="M235 90h57m-57 11h57" stroke="#e4ebe3" stroke-width="2" opacity=".8"/>
+        <g transform="rotate(-9 342 213)"><rect x="313" y="48" width="67" height="165" rx="6" fill="#9baa95"/><path d="M325 65h43m-43 11h43" stroke="#f7f6f2" stroke-width="2" opacity=".8"/></g>
+        <path d="M411 38v23m-11-11h22M42 26v16m-8-8h16" stroke="#b28d50" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </section>
+
+    <section id="catalog" class="section" aria-labelledby="catalog-title">
+      <div class="section-heading"><div><p class="eyebrow">Знайди своє</p><h2 id="catalog-title">Каталог книг</h2></div><button id="refresh-books" class="button button-outline" type="button"><span class="refresh-icon" aria-hidden="true">↻</span> Оновити каталог</button></div>
+      <div class="filters grid gap-3" role="search" aria-label="Пошук у каталозі">
+        <div class="search-field"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5" stroke-linecap="round"/></svg><label class="sr-only" for="search">Пошук за назвою або автором</label><input id="search" type="search" placeholder="Пошук за назвою або автором..." autocomplete="off"></div>
+        <div><label class="sr-only" for="genre">Жанр</label><select id="genre"><option value="">Усі жанри</option></select></div>
+        <div><label class="sr-only" for="status">Статус</label><select id="status"><option value="">Усі статуси</option><option value="вільна">Вільна</option><option value="заброньована">Заброньована</option></select></div>
+        <button class="button button-outline reset-button" id="reset-filters" type="button">Скинути</button>
+      </div>
+      <div class="catalog-meta"><p id="book-count" role="status" aria-live="polite">Очікування каталогу…</p><p class="muted">Статуси оновлюються з таблиці</p></div>
+      <div id="books-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+      <div id="book-grid" class="book-grid grid gap-5" aria-busy="true"></div>
+    </section>
+
+    <section id="new" class="section" aria-labelledby="new-title">
+      <div class="section-heading"><div><p class="eyebrow">Свіжі надходження</p><h2 id="new-title">Новинки бібліотеки</h2></div><a class="text-link" href="#catalog">Увесь каталог →</a></div>
+      <div id="new-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+      <div id="new-grid" class="book-grid grid gap-5" aria-busy="true"></div>
+    </section>
+
+    <section id="events" class="section" aria-labelledby="events-title">
+      <div class="section-heading"><div><p class="eyebrow">Зустрічаймося</p><h2 id="events-title">Бібліотечні події</h2></div><button id="refresh-events" class="button button-outline" type="button"><span aria-hidden="true">↻</span> Оновити події</button></div>
+      <div id="events-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+      <div id="event-grid" class="event-grid grid gap-5" aria-busy="true"></div>
+    </section>
+
+    <section id="reader" class="section reader-section" aria-labelledby="reader-title">
+      <div class="section-heading"><div><p class="eyebrow">Твій доступ до світу книг</p><h2 id="reader-title">Читацький квиток</h2></div></div>
+      <div class="reader-layout grid gap-5">
+        <div class="surface reader-form-panel">
+          <h3>Оформити квиток</h3>
+          <p class="muted">Заповни форму, створи квиток і надішли реєстрацію через Google Форму.</p>
+          <form id="reader-form" class="form-stack">
+            <div><label for="reader-name">ПІБ</label><input id="reader-name" name="fullName" type="text" autocomplete="name" required maxlength="120" placeholder="Прізвище Ім’я По батькові"></div>
+            <div><label for="reader-class">Клас</label><input id="reader-class" name="className" type="text" required maxlength="20" placeholder="Наприклад, 10-А"></div>
+            <div><label for="reader-email">Email</label><input id="reader-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com"></div>
+            <p class="small muted">Дані не зберігаються сайтом після закриття або перезавантаження сторінки. Після переходу до Google Форми вони передаються Google.</p>
+            <button class="button button-primary" type="submit">Створити читацький квиток</button>
+            <p id="reader-error" class="form-error" role="alert" hidden></p>
+          </form>
+        </div>
+        <div class="surface reader-preview-panel">
+          <div id="ticket-empty" class="ticket-empty"><svg width="54" height="54" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="5"/><circle cx="15" cy="21" r="4"/><path d="M9 31c1-6 11-6 12 0M27 20h10M27 26h10" stroke-linecap="round"/></svg><h3>Твій квиток з’явиться тут</h3><p class="muted">З QR-кодом, власним номером та можливістю друку.</p></div>
+          <div id="ticket-result" hidden>
+            <article id="ticket" class="ticket" aria-label="Електронний читацький квиток">
+              <div class="ticket-top"><span class="ticket-brand">Бібліотека ліцею</span><span class="ticket-tag">Читацький квиток</span></div>
+              <div class="ticket-body"><div class="ticket-details"><p class="ticket-label">Читач</p><p id="ticket-name" class="ticket-name"></p><p class="ticket-label">Клас</p><p id="ticket-class"></p><p class="ticket-label">Номер квитка</p><p id="ticket-number" class="ticket-number"></p><p class="ticket-label">Дата оформлення</p><p id="ticket-date"></p></div><div class="ticket-qr-wrap"><div id="ticket-qr" role="img" aria-label="QR-код номера читацького квитка"></div><span>Номер квитка</span></div></div>
+              <p class="ticket-note">Дійсність реєстрації підтверджує бібліотека.</p>
+            </article>
+            <p id="reader-notice" class="notice" role="status" aria-live="polite">Квиток створено локально. Для завершення реєстрації відкрий і надішли Google Форму. Сайт не може підтвердити її отримання.</p>
+            <div class="ticket-actions"><a id="reader-google-link" class="button button-gold" target="_blank" rel="noopener noreferrer">Перейти до Google Форми ↗</a><button id="download-ticket" class="button button-outline" type="button">Завантажити PNG</button><button id="print-ticket" class="button button-outline" type="button">Друкувати</button></div>
+            <p class="small muted">Не надсилай ту саму Google Форму повторно, якщо вже отримав підтвердження від Google.</p>
+            <p id="ticket-message" class="small" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner"><div><a class="footer-brand" href="#home">Бібліотека ліцею</a><p>Читай. Дізнавайся. Відкривай.</p></div><div><h2>Контакти</h2><p>Адреса: потребує заповнення</p><p>Email: потребує заповнення</p><p>Телефон: потребує заповнення</p></div><div><h2>Графік роботи</h2><p>Дні та години: потребують заповнення</p></div></div></footer>
+
+  <dialog id="booking-dialog" class="booking-dialog" aria-labelledby="booking-title">
+    <div class="dialog-inner"><div class="dialog-heading"><h2 id="booking-title">Бронювання книги</h2><button id="close-booking" class="icon-button" type="button" aria-label="Закрити вікно">×</button></div>
+      <div class="booking-book"><p id="booking-book-title" class="booking-book-title"></p><p id="booking-book-author" class="muted"></p><p class="small muted">ID книги: <span id="booking-book-id"></span></p></div>
+      <form id="booking-form" class="form-stack"><div><label for="booking-name">ПІБ читача</label><input id="booking-name" type="text" required maxlength="120" autocomplete="name" placeholder="Прізвище Ім’я По батькові"></div><div><label for="booking-ticket">Номер читацького квитка</label><input id="booking-ticket" type="text" required maxlength="80" placeholder="LIB-2026-…" autocapitalize="characters" spellcheck="false"></div><button class="button button-primary" type="submit">Підготувати бронювання</button><p id="booking-error" class="form-error" role="alert" hidden></p></form>
+      <div id="booking-result" hidden><p class="notice" role="status">Заявку підготовлено. Відкрий попередньо заповнену форму та натисни «Надіслати». Це ще не підтверджене бронювання. Статус у каталозі може оновитися через 1–5 хвилин або пізніше.</p><a id="booking-google-link" class="button button-gold" target="_blank" rel="noopener noreferrer">Відкрити Google Форму ↗</a><p class="small muted">Надсилай лише одну відповідь для цього бронювання. Після цього можна закрити вікно й оновити каталог.</p></div>
+    </div>
+  </dialog>
+  <noscript><p class="noscript">Для роботи каталогу та читацького квитка необхідно увімкнути JavaScript.</p></noscript>
+</body>
+</html>
